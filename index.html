@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Free Travel RN Pay Calculator &amp; State Tax Comparison (2027)</title>
+<meta name="description" content="Free interactive travel nurse contract calculator. Compare weekly take-home pay after real 2026 federal/state taxes, housing rent, and FY26 GSA stipend caps.">
+<meta property="og:title" content="Travel RN Offer &amp; Pay Analytics (2027)">
+<meta property="og:description" content="Compare travel nurse offers visually with net take-home stacked bars, donut charts, and a 12-state pay vs tax matrix.">
+<style>
+  :root{
+    --bg:#F7F8FA; --panel:#FFFFFF; --ink:#0B1220; --sub:#5B6472; --faint:#94A3B8;
+    --line:#E6E8EE; --line-strong:#CFD5DF;
+    --net:#059669; --net-soft:#ECFDF5;
+    --taxable:#4F46E5; --taxable-soft:#EEF2FF;
+    --stipend:#0284C7; --stipend-soft:#F0F9FF;
+    --tax:#E11D48; --tax-soft:#FFF1F2;
+    --rent:#D97706; --rent-soft:#FFFBEB;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.42;
+    padding-bottom:calc(88px + env(safe-area-inset-bottom));
+  }
+  /* Crisp financial terminal header */
+  header{
+    position:sticky; top:0; z-index:20;
+    background:rgba(255,255,255,.94); backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .h-inner{max-width:1160px;margin:0 auto;padding:12px 16px 0;}
+  .h-top{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .logo-row{display:flex;align-items:center;gap:9px;}
+  .logo-mark{
+    width:26px;height:26px;border-radius:7px;background:var(--ink);color:#fff;
+    display:grid;place-items:center;font-weight:900;font-size:12px;font-family:var(--mono);
+  }
+  h1{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.025em;}
+  .meta-tag{font-size:11px;color:var(--sub);font-family:var(--mono);white-space:nowrap;}
+  nav.tabs{display:flex;gap:18px;margin-top:8px;overflow-x:auto;}
+  .tab{
+    border:0;background:none;padding:10px 2px;font-size:13.5px;font-weight:600;
+    color:var(--sub);border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;
+  }
+  .tab.active{color:var(--ink);border-bottom-color:var(--ink);font-weight:700;}
+
+  main{max-width:1160px;margin:0 auto;padding:16px;}
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* Executive KPI strip */
+  .kpi-strip{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px;
+  }
+  @media(min-width:740px){.kpi-strip{grid-template-columns:repeat(4,1fr);}}
+  .kpi{background:var(--panel);padding:13px 15px;}
+  .kpi .k-lbl{font-size:11px;color:var(--sub);font-weight:600;display:flex;align-items:center;justify-content:space-between;}
+  .kpi .k-val{font-size:21px;font-weight:800;font-family:var(--mono);letter-spacing:-.03em;margin-top:3px;}
+  .kpi .k-sub{font-size:11px;color:var(--sub);margin-top:2px;}
+  .up{color:var(--net);font-weight:700;}
+  .down{color:var(--tax);font-weight:700;}
+
+  /* Chart grid */
+  .chart-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:14px;}
+  @media(min-width:860px){.chart-grid{grid-template-columns:1.45fr 1fr;}}
+  .panel{
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;
+    min-width:0;
+  }
+  .p-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+  .p-title{font-size:13.5px;font-weight:700;letter-spacing:-.01em;}
+  .p-sub{font-size:11.5px;color:var(--sub);margin-top:1px;}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--sub);margin-top:8px;}
+  .leg-i{display:inline-flex;align-items:center;gap:5px;font-weight:600;}
+  .dot{width:8px;height:8px;border-radius:2px;display:inline-block;}
+
+  .donut-wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center;}
+  .donut-list{flex:1;min-width:155px;display:flex;flex-direction:column;gap:8px;}
+  .dl-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding-bottom:6px;border-bottom:1px solid #F1F3F6;}
+  .dl-row:last-child{border-bottom:0;padding-bottom:0;}
+  .dl-l{display:flex;align-items:center;gap:7px;font-weight:600;color:#334155;}
+  .dl-r{text-align:right;font-family:var(--mono);}
+  .dl-r b{display:block;font-size:12.5px;color:var(--ink);}
+  .dl-r span{font-size:10.5px;color:var(--sub);}
+
+  .pill-select{display:inline-flex;background:#F1F3F7;border-radius:8px;padding:2px;gap:2px;}
+  .ps-btn{
+    border:0;background:none;padding:5px 10px;border-radius:6px;font-size:11.5px;font-weight:700;
+    color:var(--sub);cursor:pointer;min-height:28px;
+  }
+  .ps-btn.active{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06);}
+
+  /* Compact Comparison Table */
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:14px;}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:600px;}
+  th{
+    text-align:right;padding:10px 12px;font-size:11px;font-weight:700;color:var(--sub);
+    border-bottom:1px solid var(--line);background:#FAFBFD;white-space:nowrap;cursor:pointer;
+  }
+  th:first-child, td:first-child{text-align:left;}
+  td{
+    text-align:right;padding:10px 12px;border-bottom:1px solid #F1F3F7;
+    font-family:var(--mono);font-size:12.5px;white-space:nowrap;
+  }
+  td:first-child{font-family:inherit;font-weight:700;color:var(--ink);}
+  tr:last-child td{border-bottom:0;}
+  tr.best-row{background:#F4FBF8;}
+  .tag{
+    font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;font-family:inherit;
+    display:inline-block;vertical-align:middle;margin-left:4px;
+  }
+  .tag-ok{background:var(--net-soft);color:var(--net);}
+  .tag-warn{background:var(--rent-soft);color:var(--rent);}
+  .tag-bad{background:var(--tax-soft);color:var(--tax);}
+  .tag-info{background:var(--taxable-soft);color:var(--taxable);}
+
+  /* Offer Editor Drawer / Grid */
+  .editor-head{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px;flex-wrap:wrap;gap:8px;}
+  .editor-head h2{margin:0;font-size:13.5px;font-weight:800;}
+  .o-tabs{display:flex;gap:6px;}
+  .o-tab{
+    padding:7px 14px;border:1px solid var(--line);background:var(--panel);border-radius:8px;
+    font-size:12.5px;font-weight:700;color:var(--sub);cursor:pointer;min-height:36px;
+  }
+  .o-tab.active{background:var(--ink);border-color:var(--ink);color:#fff;}
+  .edit-grid{display:grid;grid-template-columns:1fr;gap:12px;}
+  @media(min-width:860px){
+    .o-tabs{display:none;}
+    .edit-grid{grid-template-columns:repeat(3,1fr);}
+    .edit-card{display:block !important;}
+  }
+  .edit-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:none;}
+  .edit-card.active{display:block;}
+  .edit-card.best{border-color:var(--net);}
+  .ec-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #F1F3F7;}
+  .ec-title b{font-size:13px;}
+  .fg{margin-bottom:8px;}
+  .fg label{display:block;font-size:11px;font-weight:600;color:var(--sub);margin-bottom:3px;}
+  .fg input,.fg select{
+    width:100%;padding:8px 9px;border:1px solid var(--line-strong);border-radius:7px;
+    font-size:13.5px;font-family:var(--mono);background:#fff;color:var(--ink);
+  }
+  .fg input.txt{font-family:inherit;}
+  .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .chk{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;margin-top:6px;cursor:pointer;}
+  .chk input{width:16px;height:16px;accent-color:var(--ink);margin:0;}
+  .flag-line{font-size:11px;font-weight:600;padding:6px 8px;border-radius:6px;margin-top:8px;}
+  .fl-red{background:var(--tax-soft);color:var(--tax);}
+  .fl-amb{background:var(--rent-soft);color:var(--rent);}
+  .fl-grn{background:var(--net-soft);color:var(--net);}
+
+  .export-btn{
+    border:1px solid var(--line-strong);background:#fff;color:var(--ink);padding:7px 12px;
+    border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;min-height:34px;
+  }
+
+  /* States Matrix Controls */
+  .controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center;}
+  .search{
+    flex:1;min-width:180px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;
+    font-size:13px;background:#fff;color:var(--ink);
+  }
+  .chip{
+    border:1px solid var(--line-strong);background:#fff;color:var(--sub);
+    padding:7px 11px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;min-height:34px;
+  }
+  .chip.active{background:var(--ink);border-color:var(--ink);color:#fff;}
+  .mini-load{
+    border:1px solid var(--line-strong);background:#fff;color:var(--ink);
+    padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;
+  }
+  .mini-load:active{background:var(--ink);color:#fff;}
+
+  /* Toolkit */
+  .tk-grid{display:grid;grid-template-columns:1fr;gap:12px;}
+  @media(min-width:820px){.tk-grid{grid-template-columns:1fr 1fr;}}
+  .tk-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #F1F3F7;cursor:pointer;font-size:13px;}
+  .tk-item:last-child{border-bottom:0;}
+  .tk-item input{width:18px;height:18px;accent-color:var(--net);margin-top:2px;flex-shrink:0;}
+  .tk-item small{display:block;color:var(--sub);font-size:11.5px;margin-top:2px;}
+  .script-box{
+    background:#F8FAFC;border:1px solid var(--line);border-radius:8px;padding:12px;
+    font-size:12.5px;line-height:1.58;white-space:pre-line;user-select:text;-webkit-user-select:text;
+  }
+  .note-foot{font-size:11px;color:var(--sub);margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;}
+</style>
+</head>
+<body>
+<header>
+  <div class="h-inner">
+    <div class="h-top">
+      <div class="logo-row">
+        <div class="logo-mark">RN</div>
+        <h1>Travel RN Analytics</h1>
+      </div>
+      <div class="meta-tag">BLS '25 · TAX '26 · GSA FY26</div>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="compare">Offer Comparison</button>
+      <button class="tab" data-tab="states">State Matrix (12)</button>
+      <button class="tab" data-tab="toolkit">Tax &amp; Scripts</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: OFFER COMPARISON -->
+  <section id="compare" class="view active">
+    <div class="kpi-strip" id="kpiStrip"></div>
+
+    <div class="chart-grid">
+      <!-- Stacked / Waterfall Comparison Bar Chart -->
+      <div class="panel">
+        <div class="p-head">
+          <div>
+            <div class="p-title">Weekly Cashflow Breakdown (Offer A vs B vs C)</div>
+            <div class="p-sub">Compare where gross pay goes: Net Kept vs Rent vs Taxes</div>
+          </div>
+          <a class="export-btn" style="background:#0B1220;color:#fff;border-color:#0B1220;" href="https://sookim0.gumroad.com/l/travel-rn-offer-analytics" target="_blank" rel="noopener">Unlock PRO ($5) ↗</a>
+        </div>
+        <div id="barChart"></div>
+        <div class="legend">
+          <span class="leg-i"><i class="dot" style="background:var(--net)"></i>True Net Kept</span>
+          <span class="leg-i"><i class="dot" style="background:var(--rent)"></i>Rent / Housing Cost</span>
+          <span class="leg-i"><i class="dot" style="background:var(--tax)"></i>Est. Federal+State+FICA Tax</span>
+        </div>
+      </div>
+
+      <!-- Interactive Donut Chart -->
+      <div class="panel">
+        <div class="p-head">
+          <div>
+            <div class="p-title">Every Dollar Split</div>
+            <div class="p-sub">Interactive pie breakdown per contract</div>
+          </div>
+          <div class="pill-select" id="donutPicker"></div>
+        </div>
+        <div class="donut-wrap" id="donutChart"></div>
+      </div>
+    </div>
+
+    <!-- Compact Financial Comparison Table -->
+    <div class="tbl-wrap">
+      <table id="compTable"></table>
+    </div>
+
+    <!-- Editors -->
+    <div class="editor-head">
+      <h2>Edit Offer Inputs (auto-saved)</h2>
+      <div class="o-tabs" id="oTabs"></div>
+    </div>
+    <div class="edit-grid" id="editGrid"></div>
+
+    <div style="margin-top:12px;background:#0B1220;color:#fff;border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div style="font-size:13.5px;font-weight:800;">Free Web Preview · Upgrade to PRO ($5 launch price)</div>
+        <div style="font-size:11.5px;color:#CBD5E1;margin-top:2px;">Get the offline lifetime HTML file, Offer C comparison, 1-click CSV export &amp; full 2027 updates.</div>
+      </div>
+      <a href="https://sookim0.gumroad.com/l/travel-rn-offer-analytics" target="_blank" rel="noopener" style="background:#059669;color:#fff;text-decoration:none;padding:9px 15px;border-radius:8px;font-size:12.5px;font-weight:800;white-space:nowrap;">Get PRO on Gumroad →</a>
+    </div>
+    <div class="note-foot">
+      Estimates use approximate 2026 single-filer federal tax, FICA (7.65%), state income tax (Tax Foundation 2026), and CA SDI (1.3%) / WA Cares (0.58%) on taxable wages only. Monthly rent converted to weekly (÷ 4.333). Informational tool only — not tax or legal advice.
+    </div>
+  </section>
+
+  <!-- TAB 2: STATE MATRIX -->
+  <section id="states" class="view">
+    <div class="panel" style="margin-bottom:12px;">
+      <div class="p-head">
+        <div>
+          <div class="p-title">Pay vs State Tax Sweet-Spot Matrix</div>
+          <div class="p-sub">Top-left = highest pay &amp; lowest income tax · Tap any state dot to load into Offer A</div>
+        </div>
+      </div>
+      <div id="scatterChart"></div>
+      <div class="legend">
+        <span class="leg-i"><i class="dot" style="background:var(--net);border-radius:50%"></i>NLC Compact State</span>
+        <span class="leg-i"><i class="dot" style="background:var(--taxable);border-radius:50%"></i>Single-State License</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input type="search" id="stateSearch" class="search" placeholder="Search state...">
+      <button class="chip" id="fNoTax">0% Tax Only</button>
+      <button class="chip" id="fNlc">NLC Compact Only</button>
+    </div>
+
+    <div class="tbl-wrap">
+      <table id="stateTable"></table>
+    </div>
+
+    <div class="note-foot">
+      <b>Sources (12 verified states):</b> U.S. BLS OEWS May 2025 (SOC 29-1141 pre-tax RN wages), Tax Foundation 2026 single-filer rates, Nurse Licensure Compact status verified Dec 2026, FY2026 GSA per diem examples (standard CONUS $110/night + $68/day = $1,246/wk). Exact stipend caps follow assignment county.
+    </div>
+  </section>
+
+  <!-- TAB 3: TOOLKIT -->
+  <section id="toolkit" class="view">
+    <div class="tk-grid">
+      <div class="panel">
+        <div class="p-head">
+          <div>
+            <div class="p-title">IRS Tax Home Readiness Check</div>
+            <div class="p-sub">Verify before claiming tax-free stipends</div>
+          </div>
+          <span id="tcScore" style="font-family:var(--mono);font-weight:800;color:var(--net);font-size:14px;">0/4</span>
+        </div>
+        <div id="taxChecklist"></div>
+      </div>
+
+      <div class="panel">
+        <div class="p-head">
+          <div>
+            <div class="p-title">Audit Traps &amp; Negotiation Script</div>
+            <div class="p-sub">Long-press script below to copy</div>
+          </div>
+        </div>
+        <div class="flag-line fl-amb" style="margin-top:0;"><b>50-Mile Myth:</b> No IRS 50-mile law exists — duplicated lodging expenses + distance too far to commute daily is what counts.</div>
+        <div class="flag-line fl-red"><b>Low-Base Trap:</b> Below ~$22/hr taxable raises IRS reclassification risk and shrinks 1.5× overtime pay.</div>
+        <div class="script-box" style="margin-top:10px;">Hi [Recruiter Name], thanks for sending this over! I'm comparing offers for [Unit] right now. Based on FY26 GSA rates for [City/County], I'd be ready to submit if we can hit:
+• $[Target Taxable]/hr taxable (1.5× true OT at $[OT]/hr)
+• Full GSA stipend: $[Housing]/wk + $[M&IE]/wk M&IE
+• 36 guaranteed hours with no stipend proration on cancellations
+Let me know how close your team can get!</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const STATES = [
+  {code:"CA",name:"California",mean:150280,median:140270,taxType:"grad",effTax:6.2,taxLabel:"1–13.3%",extra:"SDI 1.3%",nlc:false,gsaCity:"LA/OC",gsaLodge:191,gsaMie:86},
+  {code:"HI",name:"Hawaii",mean:124340,median:136320,taxType:"grad",effTax:7.0,taxLabel:"1.4–11%",extra:"—",nlc:false,gsaCity:"Non-CONUS*",gsaLodge:177,gsaMie:102},
+  {code:"OR",name:"Oregon",mean:123140,median:129010,taxType:"grad",effTax:7.2,taxLabel:"4.75–9.9%",extra:"—",nlc:false,gsaCity:"Std CONUS",gsaLodge:110,gsaMie:68},
+  {code:"WA",name:"Washington",mean:121540,median:124200,taxType:"notax",effTax:0,taxLabel:"0%",extra:"WA Cares 0.58%",nlc:true,gsaCity:"Std CONUS",gsaLodge:110,gsaMie:68},
+  {code:"AK",name:"Alaska",mean:114870,median:109480,taxType:"notax",effTax:0,taxLabel:"0%",extra:"—",nlc:false,gsaCity:"Non-CONUS*",gsaLodge:150,gsaMie:90},
+  {code:"NY",name:"New York",mean:113440,median:109440,taxType:"grad",effTax:5.1,taxLabel:"3.9–10.9%",extra:"NYC local*",nlc:false,gsaCity:"NYC",gsaLodge:342,gsaMie:92},
+  {code:"AZ",name:"Arizona",mean:99730,median:99500,taxType:"flat",effTax:2.1,taxLabel:"2.5% flat",extra:"—",nlc:true,gsaCity:"Phoenix",gsaLodge:160,gsaMie:86},
+  {code:"CO",name:"Colorado",mean:99370,median:100260,taxType:"flat",effTax:3.7,taxLabel:"4.4% flat",extra:"—",nlc:true,gsaCity:"Denver",gsaLodge:215,gsaMie:92},
+  {code:"TX",name:"Texas",mean:95380,median:95970,taxType:"notax",effTax:0,taxLabel:"0%",extra:"—",nlc:true,gsaCity:"Std CONUS",gsaLodge:110,gsaMie:68},
+  {code:"IL",name:"Illinois",mean:94360,median:95990,taxType:"flat",effTax:4.8,taxLabel:"4.95% flat",extra:"—",nlc:false,gsaCity:"Chicago",gsaLodge:223,gsaMie:92},
+  {code:"FL",name:"Florida",mean:90650,median:84190,taxType:"notax",effTax:0,taxLabel:"0%",extra:"—",nlc:true,gsaCity:"Std CONUS",gsaLodge:110,gsaMie:68},
+  {code:"NC",name:"North Carolina",mean:90470,median:84350,taxType:"flat",effTax:3.5,taxLabel:"3.99% flat",extra:"—",nlc:true,gsaCity:"Std CONUS",gsaLodge:110,gsaMie:68}
+];
+
+const DEFAULT_OFFERS = [
+  {id:"A",name:"Lakeport, CA",state:"CA",rate:34,hours:36,housing:1250,mie:550,rent:800,bonus:0,weeks:13,guaranteed:true},
+  {id:"B",name:"Seattle, WA",state:"WA",rate:38,hours:36,housing:1150,mie:476,rent:1750,bonus:500,weeks:13,guaranteed:true},
+  {id:"C",name:"Austin, TX",state:"TX",rate:21,hours:36,housing:950,mie:476,rent:1300,bonus:0,weeks:13,guaranteed:false}
+];
+
+const TAX_CHECKS = [
+  {id:"tc1",title:"Market-rate rent/mortgage paid at permanent home",sub:"Free family rooms usually do not qualify without fair-market payment records."},
+  {id:"tc2",title:"Ongoing work ties or regular returns home",sub:"Tax home means more than a driver's license address."},
+  {id:"tc3",title:"Under ~12 months in any single metro area",sub:"Exceeding 1 year can shift your tax home to the assignment city."},
+  {id:"tc4",title:"Duplicated housing costs during the contract",sub:"Without double expenses, stipends should be taxed as wages."}
+];
+
+const fmt = n => (n<0?"-":"") + "$" + Math.round(Math.abs(n)).toLocaleString("en-US");
+const fmtK = n => "$" + (n/1000).toFixed(0) + "k";
+
+let offers = DEFAULT_OFFERS.map(o => {
+  try { const s = localStorage.getItem("trn_v2_" + o.id); return s ? {...o, ...JSON.parse(s)} : o; } catch(e){ return o; }
+});
+let activeEdit = 0, donutIdx = 0;
+
+function calcOffer(o){
+  const st = STATES.find(s => s.code === o.state) || STATES[0];
+  const regH = Math.min(40, Number(o.hours)||36), otH = Math.max(0, (Number(o.hours)||36) - 40);
+  const rate = Math.max(0, Number(o.rate)||0);
+  const taxableWk = regH * rate + otH * rate * 1.5;
+  const housingWk = Math.max(0, Number(o.housing)||0);
+  const mieWk = Math.max(0, Number(o.mie)||0);
+  const stipendWk = housingWk + mieWk;
+  const weeks = Math.max(1, Number(o.weeks)||13);
+  const bonusWk = (Math.max(0, Number(o.bonus)||0)) / weeks;
+  const grossWk = taxableWk + stipendWk + bonusWk;
+
+  const annTax = (taxableWk + bonusWk) * 52;
+  const fedEff = annTax <= 45000 ? 0.08 : annTax <= 75000 ? 0.115 : annTax <= 115000 ? 0.145 : 0.175;
+  const stateEff = st.effTax / 100;
+  const extraPayroll = st.code === "CA" ? 0.013 : st.code === "WA" ? 0.0058 : 0;
+  const taxWk = (taxableWk + bonusWk) * (fedEff + stateEff + 0.0765 + extraPayroll);
+  const netWk = grossWk - taxWk;
+  const rentWk = Math.max(0, Number(o.rent)||0) / 4.333;
+  const trueWk = netWk - rentWk;
+  const trueTot = trueWk * weeks;
+  const maxH = st.gsaLodge * 7, maxM = st.gsaMie * 7;
+  const keepPct = grossWk > 0 ? Math.round((trueWk / grossWk) * 100) : 0;
+
+  const flags = [];
+  if(rate < 22) flags.push({t:"bad",cls:"fl-red",msg:`Low base ${fmt(rate)}/hr — IRS & OT risk`});
+  if(housingWk > maxH || mieWk > maxM) flags.push({t:"warn",cls:"fl-amb",msg:`Over ${st.gsaCity} GSA cap (${fmt(maxH)}/${fmt(maxM)})`});
+  if(!o.guaranteed) flags.push({t:"warn",cls:"fl-amb",msg:`No guaranteed hrs`});
+  return {st, taxableWk, stipendWk, grossWk, taxWk, netWk, rentWk, trueWk, trueTot, flags, weeks, keepPct};
+}
+
+function renderBarChart(results, bestId){
+  const maxGross = Math.max(...results.map(x => x.r.grossWk), 1000);
+  const W = 560, H = 200, padL = 48, padR = 16, padT = 18, padB = 34;
+  const chartW = W - padL - padR, chartH = H - padT - padB;
+  const slotW = chartW / 3, barW = 68;
+
+  const ticks = [0, 0.5, 1].map(p => {
+    const val = Math.round(maxGross * p / 100) * 100;
+    const y = padT + chartH - (val / maxGross) * chartH;
+    return `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#EDF0F5" stroke-width="1"/>
+            <text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="10.5" fill="#94A3B8" font-family="JetBrains Mono,monospace">$${val}</text>`;
+  }).join("");
+
+  const bars = results.map(({o, r}, i) => {
+    const cx = padL + slotW * i + slotW / 2;
+    const x = cx - barW / 2;
+    const hNet = Math.max(0, (r.trueWk / maxGross) * chartH);
+    const hRent = Math.max(0, (r.rentWk / maxGross) * chartH);
+    const hTax = Math.max(0, (r.taxWk / maxGross) * chartH);
+
+    const yNet = padT + chartH - hNet;
+    const yRent = yNet - hRent;
+    const yTax = yRent - hTax;
+    const isBest = o.id === bestId;
+
+    return `<g>
+      <rect x="${x}" y="${yNet}" width="${barW}" height="${hNet}" rx="4" fill="#059669"/>
+      <rect x="${x}" y="${yRent}" width="${barW}" height="${hRent}" fill="#D97706"/>
+      <rect x="${x}" y="${yTax}" width="${barW}" height="${hTax}" rx="4" fill="#E11D48"/>
+      <text x="${cx}" y="${Math.max(12, yTax - 6)}" text-anchor="middle" font-size="11" font-weight="700" fill="${isBest?'#059669':'#0B1220'}" font-family="JetBrains Mono,monospace">${fmt(r.trueWk)} net</text>
+      <text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0B1220">${o.id}: ${o.state}${isBest?' ★':''}</text>
+    </g>`;
+  }).join("");
+
+  document.getElementById("barChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${ticks}${bars}</svg>`;
+}
+
+function renderDonut(res){
+  const {o, r} = res;
+  const parts = [
+    {label:"True Net Kept", val:Math.max(0, r.trueWk), col:"#059669"},
+    {label:"Housing / Rent", val:Math.max(0, r.rentWk), col:"#D97706"},
+    {label:"Est. Taxes", val:Math.max(0, r.taxWk), col:"#E11D48"}
+  ];
+  const total = parts.reduce((a,b)=>a+b.val,0) || 1;
+  const R = 58, C = 2 * Math.PI * R;
+  let offset = 0;
+  const arcs = parts.map(p => {
+    const dash = (p.val / total) * C;
+    const svg = `<circle cx="76" cy="76" r="${R}" fill="none" stroke="${p.col}" stroke-width="20"
+                 stroke-dasharray="${dash} ${C - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 76 76)"/>`;
+    offset += dash;
+    return svg;
+  }).join("");
+
+  document.getElementById("donutChart").innerHTML = `
+    <svg width="152" height="152" viewBox="0 0 152 152" style="flex-shrink:0;">
+      ${arcs}
+      <text x="76" y="72" text-anchor="middle" font-size="20" font-weight="800" fill="#0B1220" font-family="JetBrains Mono,monospace">${r.keepPct}%</text>
+      <text x="76" y="90" text-anchor="middle" font-size="10.5" fill="#64748B" font-weight="600">kept net</text>
+    </svg>
+    <div class="donut-list">
+      ${parts.map(p => `
+        <div class="dl-row">
+          <span class="dl-l"><i class="dot" style="background:${p.col}"></i>${p.label}</span>
+          <span class="dl-r"><b>${fmt(p.val)}/wk</b><span>${Math.round(p.val/total*100)}% of gross</span></span>
+        </div>
+      `).join("")}
+      <div class="dl-row" style="padding-top:4px;border-top:1px solid #E2E8F0;">
+        <span class="dl-l">Total Gross</span>
+        <span class="dl-r"><b>${fmt(r.grossWk)}/wk</b><span>${o.id} · ${o.state}</span></span>
+      </div>
+    </div>`;
+}
+
+function renderAll(){
+  const results = offers.map(o => ({o, r: calcOffer(o)}));
+  const sorted = [...results].sort((a,b) => b.r.trueWk - a.r.trueWk);
+  const best = sorted[0], second = sorted[1];
+
+  // KPI strip
+  document.getElementById("kpiStrip").innerHTML = `
+    <div class="kpi"><div class="k-lbl">Winning Offer</div><div class="k-val">${best.o.id} · ${best.o.state}</div><div class="k-sub">${best.o.name}</div></div>
+    <div class="kpi"><div class="k-lbl">Best True Net / Wk</div><div class="k-val up">${fmt(best.r.trueWk)}</div><div class="k-sub">+${fmt(best.r.trueWk - second.r.trueWk)}/wk vs ${second.o.id}</div></div>
+    <div class="kpi"><div class="k-lbl">13-Wk Take-Home</div><div class="k-val">${fmt(best.r.trueTot)}</div><div class="k-sub">${best.r.keepPct}% of gross kept</div></div>
+    <div class="kpi"><div class="k-lbl">Flags Triggered</div><div class="k-val ${results.reduce((a,x)=>a+x.r.flags.length,0)>0?'down':'up'}">${results.reduce((a,x)=>a+x.r.flags.length,0)}</div><div class="k-sub">Across Offers A–C</div></div>
+  `;
+
+  // Charts
+  renderBarChart(results, best.o.id);
+  document.getElementById("donutPicker").innerHTML = results.map(({o}, i) =>
+    `<button class="ps-btn ${i===donutIdx?'active':''}" data-d="${i}">${o.id}</button>`
+  ).join("");
+  document.querySelectorAll("[data-d]").forEach(b => b.addEventListener("click", () => { donutIdx = Number(b.dataset.d); renderAll(); }));
+  renderDonut(results[donutIdx]);
+
+  // CSV
+  const csv = [["Offer","State","TaxableHr","Hours","GrossWk","TaxWk","RentWk","TrueNetWk","ContractTotal"]];
+  results.forEach(({o,r})=>csv.push([`"${o.name}"`,o.state,o.rate,o.hours,Math.round(r.grossWk),Math.round(r.taxWk),Math.round(r.rentWk),Math.round(r.trueWk),Math.round(r.trueTot)]));
+  document.getElementById("exportCsv").href = URL.createObjectURL(new Blob([csv.map(x=>x.join(",")).join("\n")],{type:"text/csv"}));
+
+  // Table
+  document.getElementById("compTable").innerHTML = `
+    <thead><tr><th>Offer</th><th>Gross/Wk</th><th>Taxes</th><th>Rent</th><th>True Net/Wk</th><th>${best.r.weeks}-Wk Total</th><th>Status</th></tr></thead>
+    <tbody>${results.map(({o,r}) => `
+      <tr class="${o.id===best.o.id?'best-row':''}">
+        <td>${o.id}: ${o.name} <span class="tag tag-info">${o.state}</span></td>
+        <td>${fmt(r.grossWk)}</td>
+        <td class="down">-${fmt(r.taxWk)}</td>
+        <td style="color:var(--rent)">-${fmt(r.rentWk)}</td>
+        <td style="font-weight:800;color:${o.id===best.o.id?'var(--net)':'var(--ink)'}">${fmt(r.trueWk)}</td>
+        <td style="font-weight:800">${fmt(r.trueTot)}</td>
+        <td>${r.flags.length===0?'<span class="tag tag-ok">Clean</span>':r.flags.map(f=>`<span class="tag tag-${f.t}">${f.t==='bad'?'IRS Risk':'Check'}</span>`).join("")}</td>
+      </tr>`).join("")}
+    </tbody>`;
+
+  // Mobile editor switcher
+  document.getElementById("oTabs").innerHTML = results.map(({o}, i) =>
+    `<button class="o-tab ${i===activeEdit?'active':''}" data-e="${i}">Offer ${o.id}${o.id===best.o.id?' ★':''}</button>`
+  ).join("");
+  document.querySelectorAll("[data-e]").forEach(b => b.addEventListener("click", () => { activeEdit = Number(b.dataset.e); renderAll(); }));
+
+  // Editor cards
+  document.getElementById("editGrid").innerHTML = results.map(({o,r}, i) => `
+    <div class="edit-card ${i===activeEdit?'active':''} ${o.id===best.o.id?'best':''}">
+      <div class="ec-title"><b>Offer ${o.id} · ${o.state}</b><span style="font-family:var(--mono);font-size:12px;color:${o.id===best.o.id?'var(--net)':'var(--sub)'};font-weight:700;">${r.keepPct}% kept</span></div>
+      <div class="fg"><label>Label</label><input class="txt" data-i="${i}" data-k="name" value="${o.name.replace(/"/g,'&quot;')}"></div>
+      <div class="r2">
+        <div class="fg"><label>State</label><select data-i="${i}" data-k="state">${STATES.map(s=>`<option value="${s.code}" ${s.code===o.state?'selected':''}>${s.code} (${s.taxLabel})</option>`).join("")}</select></div>
+        <div class="fg"><label>Hours/Wk</label><select data-i="${i}" data-k="hours"><option value="36" ${Number(o.hours)===36?'selected':''}>36 (3×12)</option><option value="40" ${Number(o.hours)===40?'selected':''}>40 (5×8)</option><option value="48" ${Number(o.hours)===48?'selected':''}>48 (OT)</option></select></div>
+      </div>
+      <div class="r2">
+        <div class="fg"><label>Taxable $/hr</label><input type="number" data-i="${i}" data-k="rate" value="${o.rate}"></div>
+        <div class="fg"><label>Actual Rent $/mo</label><input type="number" data-i="${i}" data-k="rent" value="${o.rent}"></div>
+      </div>
+      <div class="r2">
+        <div class="fg"><label>Housing $/wk</label><input type="number" data-i="${i}" data-k="housing" value="${o.housing}"></div>
+        <div class="fg"><label>M&amp;IE $/wk</label><input type="number" data-i="${i}" data-k="mie" value="${o.mie}"></div>
+      </div>
+      <label class="chk"><input type="checkbox" data-i="${i}" data-k="guaranteed" ${o.guaranteed?'checked':''}> Guaranteed hrs (no proration)</label>
+      ${r.flags.map(f=>`<div class="flag-line ${f.cls}">${f.msg}</div>`).join("") || `<div class="flag-line fl-grn">Clean offer — no red flags.</div>`}
+    </div>
+  `).join("");
+
+  document.querySelectorAll(".edit-card input, .edit-card select").forEach(el => {
+    el.addEventListener("change", () => {
+      const i = Number(el.dataset.i), k = el.dataset.k;
+      offers[i][k] = el.type === "checkbox" ? el.checked : (el.type === "number" ? Number(el.value) : el.value);
+      localStorage.setItem("trn_v2_" + offers[i].id, JSON.stringify(offers[i]));
+      donutIdx = i;
+      renderAll();
+    });
+  });
+}
+
+// State Scatter Matrix + Sortable Table
+let stSort = "mean", stDir = -1, fNoTax = false, fNlc = false, q = "";
+function renderScatter(rows){
+  const W = 620, H = 225, pl = 48, pr = 22, pt = 18, pb = 34;
+  const cw = W - pl - pr, ch = H - pt - pb;
+  const minPay = 85000, maxPay = 156000, maxTax = 8;
+
+  const xOf = tax => pl + (tax / maxTax) * cw;
+  const yOf = pay => pt + ch - ((pay - minPay) / (maxPay - minPay)) * ch;
+
+  const grid = [90000, 110000, 130000, 150000].map(p =>
+    `<line x1="${pl}" y1="${yOf(p)}" x2="${W-pr}" y2="${yOf(p)}" stroke="#EDF0F5"/>
+     <text x="${pl-6}" y="${yOf(p)+3}" text-anchor="end" font-size="10" fill="#94A3B8" font-family="JetBrains Mono,monospace">${fmtK(p)}</text>`
+  ).join("") + [0,2,4,6,8].map(t =>
+    `<line x1="${xOf(t)}" y1="${pt}" x2="${xOf(t)}" y2="${H-pb}" stroke="#EDF0F5"/>
+     <text x="${xOf(t)}" y="${H-pb+14}" text-anchor="middle" font-size="10" fill="#94A3B8" font-family="JetBrains Mono,monospace">${t}%</text>`
+  ).join("");
+
+  const sweet = `<rect x="${pl}" y="${pt}" width="${xOf(3.8)-pl}" height="${yOf(108000)-pt}" fill="#ECFDF5" opacity=".7"/>
+                 <text x="${pl+8}" y="${pt+14}" font-size="10" font-weight="700" fill="#059669">SWEET SPOT (High Pay · Low Tax)</text>`;
+
+  const dots = rows.map(s => {
+    const x = xOf(s.effTax), y = yOf(s.mean);
+    const col = s.nlc ? "#059669" : "#4F46E5";
+    return `<g style="cursor:pointer" data-dot="${s.code}">
+      <circle cx="${x}" cy="${y}" r="8" fill="${col}" stroke="#fff" stroke-width="2"/>
+      <text x="${x+10}" y="${y+3.5}" font-size="10.5" font-weight="700" fill="#0B1220" font-family="JetBrains Mono,monospace">${s.code}</text>
+    </g>`;
+  }).join("");
+
+  document.getElementById("scatterChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+    ${sweet}${grid}${dots}
+    <text x="${W/2}" y="${H-4}" text-anchor="middle" font-size="10.5" fill="#64748B" font-weight="600">Approx. Effective State Income Tax Rate (Single Filer, 2026)</text>
+  </svg>`;
+
+  document.querySelectorAll("[data-dot]").forEach(g => g.addEventListener("click", () => loadState(g.dataset.dot, 0)));
+}
+
+function loadState(code, slot){
+  const s = STATES.find(x => x.code === code);
+  offers[slot] = {...offers[slot], name:`${s.name}`, state:s.code, housing:s.gsaLodge*7, mie:s.gsaMie*7};
+  localStorage.setItem("trn_v2_" + offers[slot].id, JSON.stringify(offers[slot]));
+  activeEdit = slot; donutIdx = slot;
+  switchTab("compare");
+  renderAll();
+}
+
+function renderStates(){
+  let rows = [...STATES];
+  if(q) rows = rows.filter(s => (s.name+" "+s.code).toLowerCase().includes(q.toLowerCase()));
+  if(fNoTax) rows = rows.filter(s => s.taxType === "notax");
+  if(fNlc) rows = rows.filter(s => s.nlc);
+  rows.sort((a,b) => {
+    const va = stSort==="gsa" ? (a.gsaLodge+a.gsaMie) : a[stSort];
+    const vb = stSort==="gsa" ? (b.gsaLodge+b.gsaMie) : b[stSort];
+    return (va - vb) * stDir;
+  });
+
+  renderScatter(rows);
+  document.getElementById("stateTable").innerHTML = `
+    <thead><tr>
+      <th data-s="name">State</th>
+      <th data-s="mean">Mean Pay</th>
+      <th data-s="median">Median</th>
+      <th data-s="effTax">State Tax</th>
+      <th data-s="gsa">GSA/Wk</th>
+      <th>License</th>
+      <th>Action</th>
+    </tr></thead>
+    <tbody>${rows.map(s => `<tr>
+      <td>${s.code} · ${s.name}</td>
+      <td style="font-weight:700">${fmt(s.mean)}</td>
+      <td>${fmt(s.median)}</td>
+      <td>${s.taxLabel}${s.extra!=='—'?' <span style="font-size:10px;color:#94A3B8">'+s.extra+'</span>':''}</td>
+      <td>${fmt((s.gsaLodge+s.gsaMie)*7)}</td>
+      <td><span class="tag ${s.nlc?'tag-ok':'tag-info'}">${s.nlc?'NLC':'Single'}</span></td>
+      <td><button class="mini-load" data-ls="${s.code}">→ Offer A</button></td>
+    </tr>`).join("")}</tbody>`;
+
+  document.querySelectorAll("[data-s]").forEach(th => th.addEventListener("click", () => {
+    const k = th.dataset.s;
+    if(stSort === k) stDir *= -1; else { stSort = k; stDir = k==="effTax" ? 1 : -1; }
+    renderStates();
+  }));
+  document.querySelectorAll("[data-ls]").forEach(b => b.addEventListener("click", () => loadState(b.dataset.ls, 0)));
+}
+
+function renderToolkit(){
+  let done = 0;
+  document.getElementById("taxChecklist").innerHTML = TAX_CHECKS.map(c => {
+    const v = localStorage.getItem("trn_chk_" + c.id) === "1"; if(v) done++;
+    return `<label class="tk-item"><input type="checkbox" data-tc="${c.id}" ${v?'checked':''}><div><b>${c.title}</b><small>${c.sub}</small></div></label>`;
+  }).join("");
+  document.getElementById("tcScore").textContent = `${done}/${TAX_CHECKS.length}`;
+  document.querySelectorAll("[data-tc]").forEach(i => i.addEventListener("change", () => {
+    localStorage.setItem("trn_chk_" + i.dataset.tc, i.checked ? "1" : "0"); renderToolkit();
+  }));
+}
+
+function switchTab(name){
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === name));
+}
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => switchTab(t.dataset.tab)));
+document.getElementById("stateSearch").addEventListener("input", e => { q = e.target.value; renderStates(); });
+document.getElementById("fNoTax").addEventListener("click", e => { fNoTax = !fNoTax; e.target.classList.toggle("active", fNoTax); renderStates(); });
+document.getElementById("fNlc").addEventListener("click", e => { fNlc = !fNlc; e.target.classList.toggle("active", fNlc); renderStates(); });
+
+renderAll();
+renderStates();
+renderToolkit();
+</script>
+</body>
+</html>
