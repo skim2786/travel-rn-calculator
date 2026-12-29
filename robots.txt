@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://skim2786.github.io/travel-rn-calculator/sitemap.xml
