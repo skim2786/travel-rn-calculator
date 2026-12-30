@@ -516,7 +516,8 @@ function renderAll(){
   // CSV
   const csv = [["Offer","State","TaxableHr","Hours","GrossWk","TaxWk","RentWk","TrueNetWk","ContractTotal"]];
   results.forEach(({o,r})=>csv.push([`"${o.name}"`,o.state,o.rate,o.hours,Math.round(r.grossWk),Math.round(r.taxWk),Math.round(r.rentWk),Math.round(r.trueWk),Math.round(r.trueTot)]));
-  document.getElementById("exportCsv").href = URL.createObjectURL(new Blob([csv.map(x=>x.join(",")).join("\n")],{type:"text/csv"}));
+  const exportEl = document.getElementById("exportCsv");
+  if(exportEl) exportEl.href = URL.createObjectURL(new Blob([csv.map(x=>x.join(",")).join("\n")],{type:"text/csv"}));
 
   // Table
   document.getElementById("compTable").innerHTML = `
@@ -674,15 +675,17 @@ function renderToolkit(){
 function switchTab(name){
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === name));
+  if(name === "states") renderStates();
+  if(name === "toolkit") renderToolkit();
 }
 document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => switchTab(t.dataset.tab)));
 document.getElementById("stateSearch").addEventListener("input", e => { q = e.target.value; renderStates(); });
 document.getElementById("fNoTax").addEventListener("click", e => { fNoTax = !fNoTax; e.target.classList.toggle("active", fNoTax); renderStates(); });
 document.getElementById("fNlc").addEventListener("click", e => { fNlc = !fNlc; e.target.classList.toggle("active", fNlc); renderStates(); });
 
-renderAll();
 renderStates();
 renderToolkit();
+renderAll();
 </script>
 </body>
 </html>
